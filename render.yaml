@@ -1,5 +1,3 @@
-# Blueprint de Render para ms-qr. Los valores con sync: false se capturan en el panel
-# al crear el servicio y nunca se guardan en el repositorio.
 services:
   - type: web
     name: eventoitch-ms-qr
@@ -21,6 +19,20 @@ services:
       - key: AGENDA_URL
         sync: false
       - key: EUREKA_ENABLED
+        sync: false
+      - key: EUREKA_HOST
+        sync: false
+      - key: EUREKA_USER
+        sync: false
+      - key: EUREKA_PASSWORD
+        sync: false
+      - key: EUREKA_ESQUEMA
+        value: https
+      - key: EUREKA_INSTANCE_HOSTNAME
+        sync: false
+      - key: EUREKA_INSTANCE_HTTP
         value: "false"
+      - key: EUREKA_INSTANCE_HTTPS
+        value: "true"
       - key: JWT_HABILITADO
         sync: false
