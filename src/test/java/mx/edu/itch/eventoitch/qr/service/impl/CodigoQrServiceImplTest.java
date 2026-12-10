@@ -9,6 +9,7 @@ import mx.edu.itch.eventoitch.qr.entity.CodigoQr;
 import mx.edu.itch.eventoitch.qr.entity.EstadoRegistro;
 import mx.edu.itch.eventoitch.qr.entity.TipoUsuario;
 import mx.edu.itch.eventoitch.qr.exception.ConflictoException;
+import mx.edu.itch.eventoitch.qr.exception.RecursoNoEncontradoException;
 import mx.edu.itch.eventoitch.qr.repository.CodigoQrRepository;
 import mx.edu.itch.eventoitch.qr.security.UsuarioAutenticado;
 import mx.edu.itch.eventoitch.qr.service.GeneradorQr;
@@ -163,6 +164,27 @@ class CodigoQrServiceImplTest {
 
         assertThatThrownBy(() -> service.validar("abc"))
                 .isInstanceOf(ConflictoException.class).hasMessage("El código QR ya fue utilizado");
+    }
+
+    @Test
+    void consultarDevuelveLaInscripcionSinMarcarloComoUsado() {
+        CodigoQr codigoQr = codigoEnRepositorio();
+        codigoQr.setInscripcionId(5L);
+        codigoQr.setEstudianteId(7L);
+
+        assertThat(service.consultar(" abc ").inscripcionId()).isEqualTo(5L);
+
+        verify(repository, never()).marcarUsado(anyLong(), any());
+    }
+
+    @Test
+    void consultarUnCodigoInexistenteResponde404() {
+        when(repository.findByCodigoHashAndEstatus(generador.hash("otro"), EstadoRegistro.ACTIVO))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.consultar("otro"))
+                .isInstanceOf(RecursoNoEncontradoException.class)
+                .hasMessage("El código QR no es válido");
     }
 
     private void inscrito() {

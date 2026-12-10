@@ -72,8 +72,7 @@ public class CodigoQrServiceImpl implements CodigoQrService {
     @Override
     @Transactional(noRollbackFor = ConflictoException.class)
     public ValidacionResponse validar(String codigo) {
-        CodigoQr codigoQr = repository.findByCodigoHashAndEstatus(generador.hash(codigo.trim()), EstadoRegistro.ACTIVO)
-                .orElseThrow(() -> new RecursoNoEncontradoException(CODIGO_INVALIDO));
+        CodigoQr codigoQr = buscarPorTexto(codigo);
         Instant ahora = clock.instant();
         if (codigoQr.isFueUsado()) {
             throw new ConflictoException("El código QR ya fue utilizado");
@@ -90,6 +89,12 @@ public class CodigoQrServiceImpl implements CodigoQrService {
             throw new ConflictoException("El código QR ya fue utilizado");
         }
         return CodigoQrMapper.aValidacion(repository.buscarActivo(codigoQr.getId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ValidacionResponse consultar(String codigo) {
+        return CodigoQrMapper.aValidacion(buscarPorTexto(codigo));
     }
 
     @Override
@@ -118,6 +123,11 @@ public class CodigoQrServiceImpl implements CodigoQrService {
     @Transactional
     public void eliminar(Long id) {
         repository.buscarActivo(id).setEstatus(EstadoRegistro.INACTIVO);
+    }
+
+    private CodigoQr buscarPorTexto(String codigo) {
+        return repository.findByCodigoHashAndEstatus(generador.hash(codigo.trim()), EstadoRegistro.ACTIVO)
+                .orElseThrow(() -> new RecursoNoEncontradoException(CODIGO_INVALIDO));
     }
 
     private CodigoQr buscarConAcceso(Long id, UsuarioAutenticado usuario) {

@@ -71,6 +71,20 @@ public class CodigoQrController {
     }
 
     /**
+     * Dice a qué inscripción pertenece el texto leído del QR sin marcarlo como usado: el escáner de la entrada lo
+     * usa para saber a quién registrar antes de pedir la asistencia. Solo ORGANIZADOR y ADMINISTRADOR.
+     *
+     * @param request texto leído del QR
+     * @return 200 con el id del código, la inscripción, el estudiante y la fecha de uso (null si no se ha usado)
+     * @throws mx.edu.itch.eventoitch.qr.exception.RecursoNoEncontradoException si el código no existe o fue dado de baja
+     */
+    @PostMapping("/consultas")
+    @PreAuthorize("hasAnyRole('ORGANIZADOR', 'ADMINISTRADOR')")
+    public ResponseEntity<ValidacionResponse> consultar(@Valid @RequestBody ValidarCodigoRequest request) {
+        return ResponseEntity.ok(service.consultar(request.codigo()));
+    }
+
+    /**
      * Consulta un código por su id. El estudiante solo ve los suyos; ORGANIZADOR y ADMINISTRADOR ven
      * cualquiera.
      *

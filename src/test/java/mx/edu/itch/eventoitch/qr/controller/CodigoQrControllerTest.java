@@ -98,6 +98,25 @@ class CodigoQrControllerTest {
     }
 
     @Test
+    void organizadorConsultaElCodigoSinGastarloYElEstudianteNoPuede() throws Exception {
+        inscripcion("INSCRITO");
+        String cuerpo = "{\"codigo\":\"" + JsonPath.read(generar(), "$.codigo") + "\"}";
+
+        mvc.perform(post(URL + "/consultas").contentType(MediaType.APPLICATION_JSON).content(cuerpo)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(ESTUDIANTE, "ESTUDIANTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(URL + "/consultas").contentType(MediaType.APPLICATION_JSON).content(cuerpo)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(1, "ORGANIZADOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inscripcionId").value(5))
+                .andExpect(jsonPath("$.estudianteId").value(ESTUDIANTE))
+                .andExpect(jsonPath("$.fechaUso").doesNotExist());
+        mvc.perform(post(URL + "/validaciones").contentType(MediaType.APPLICATION_JSON).content(cuerpo)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(1, "ORGANIZADOR")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void regenerarInvalidaElCodigoAnterior() throws Exception {
         inscripcion("INSCRITO");
         String anterior = JsonPath.read(generar(), "$.codigo");

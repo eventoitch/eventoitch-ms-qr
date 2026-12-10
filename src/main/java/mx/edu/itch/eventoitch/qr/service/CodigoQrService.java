@@ -31,6 +31,14 @@ public interface CodigoQrService {
     ValidacionResponse validar(String codigo);
 
     /**
+     * Identifica a quién pertenece el texto leído del QR sin marcarlo como usado, para que el escáner de la entrada
+     * sepa qué inscripción registrar. Responde también códigos ya usados ({@code fechaUso} con valor).
+     *
+     * @throws mx.edu.itch.eventoitch.qr.exception.RecursoNoEncontradoException si el código no existe o fue dado de baja
+     */
+    ValidacionResponse consultar(String codigo);
+
+    /**
      * @throws mx.edu.itch.eventoitch.qr.exception.RecursoNoEncontradoException si no existe
      * @throws org.springframework.security.access.AccessDeniedException si no es suyo y no es personal del evento
      */
